@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bobrenok</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#8a5a3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bobrenok">
+<style>
+:root{--bg:#fff;--chatbg:#efe6dc;--line:#e8e0d8;--text:#1d1712;--sub:#8a7d72;--accent:#8a5a3b;--hover:#f5efe9;--in:#fff;--out:#ecd3b9;--input:#f3ede7;--on:#8a5a3b}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1713;--chatbg:#120f0c;--line:#2a221c;--text:#f1e9e1;--sub:#9a8c80;--accent:#d7a273;--hover:#261f19;--in:#241d17;--out:#5a3d29;--input:#2a221c;--on:#5a3d29}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;overscroll-behavior:none}
+#root{height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.app{display:flex;height:100%}
+.side{width:340px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;font-weight:700;font-size:20px}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand span{flex:1}
+.top{padding:8px 12px}
+.top input{width:100%;border:0;background:var(--input);border-radius:20px;padding:10px 14px;outline-offset:0}
+.icon{width:36px;height:36px;border-radius:50%;color:var(--sub);font-size:18px;flex:none}
+.icon:hover{background:var(--hover)}
+.list{overflow-y:auto;flex:1}
+.row{display:flex;gap:12px;align-items:center;padding:9px 12px;text-align:left;border-radius:10px;margin:0 4px;width:calc(100% - 8px)}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--on);color:#fff}
+.row.on .sub,.row.on .time{color:#eadbcd}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px}
+.mid{flex:1;min-width:0}
+.l1,.l2{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{font-size:12px;color:var(--sub);flex:none}
+.sub{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;margin-top:2px}
+.badge{background:var(--accent);color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;font-size:12px;font-weight:600;display:grid;place-items:center;margin-top:2px}
+.row.on .badge{background:#fff;color:var(--on)}
+.hint{color:var(--sub);font-size:13px;line-height:1.45;padding:14px 16px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--chatbg)}
+.head{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.head .av{width:40px;height:40px;font-size:16px}
+.head .st{font-size:13px;color:var(--sub)}
+.back{display:none}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.msgs>*{max-width:min(520px,82%)}
+.m{padding:7px 10px 5px;border-radius:14px;background:var(--in);align-self:flex-start;border-bottom-left-radius:4px;line-height:1.35;overflow-wrap:anywhere}
+.m.out{align-self:flex-end;background:var(--out);border-bottom-left-radius:14px;border-bottom-right-radius:4px}
+.m b{display:block;font-size:13px;color:var(--accent);margin-bottom:1px}
+.m small{float:right;margin:6px 0 0 10px;font-size:11px;color:var(--sub)}
+.bar{display:flex;gap:8px;padding:8px 10px;background:var(--bg);align-items:center}
+.bar input{flex:1;min-width:0;border:0;background:var(--input);border-radius:22px;padding:12px 16px;outline-offset:0}
+.send{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;flex:none}
+.send:disabled{opacity:.4;cursor:default}
+.none{margin:auto;color:var(--sub);background:var(--bg);padding:8px 14px;border-radius:14px;text-align:center;max-width:320px;line-height:1.4}
+.auth{max-width:340px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px}
+.auth img{width:96px;height:96px;border-radius:24px;align-self:center}
+.auth h1{text-align:center;font-size:26px}
+.auth p{text-align:center;color:var(--sub);font-size:14px}
+.auth input{border:1px solid var(--line);background:var(--input);border-radius:12px;padding:13px 14px}
+.auth .go{background:var(--accent);color:#fff;border-radius:12px;padding:13px;font-weight:600}
+.auth .sw{color:var(--accent);padding:6px}
+.err{color:#c0392b;text-align:center;font-size:14px;min-height:18px}
+@media (max-width:720px){
+.side{width:100%;border:0}
+.main{display:none}
+.app.open .side{display:none}
+.app.open .main{display:flex}
+.back{display:grid}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ВСТАВЬТЕ СВОИ ДАННЫЕ из Supabase: Project Settings -> API */
+var SUPABASE_URL="https://exbluztvvihhgueahmaa.supabase.co";
+var SUPABASE_KEY="sb_publishable_nLXZ_RU4MSDkjpOwIfktUA_iLtHZXUY";
+
+var sb=null,me=null,P={},msgs=[],seen={},active="general",lr={},built=null,COL=["#c0623b","#4f8f6a","#5b7fc7","#9a62b8","#c2899a","#b59a3a"];
+var root=document.getElementById("root");
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hm(t){var d=new Date(t);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function lrLoad(){try{lr=JSON.parse(localStorage.getItem("lr")||"{}")||{}}catch(e){lr={}}}
+function lrSave(){try{localStorage.setItem("lr",JSON.stringify(lr))}catch(e){}}
+function nm(id){return P[id]||"Участник"}
+function color(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return COL[h%COL.length]}
+function av(id){return '<div class="av" style="background:'+color(id)+'">'+esc(nm(id)[0].toUpperCase())+'</div>'}
+function dmId(o){return [me.id,o].sort().join("_")}
+function other(c){return c.split("_").filter(function(x){return x!==me.id})[0]}
+function title(c){return c==="general"?"Общий чат":nm(other(c))}
+function chatMsgs(c){return msgs.filter(function(m){return m.chat===c})}
+function unread(c){if(c===active)return 0;var t=lr[c]||0;return chatMsgs(c).filter(function(m){return m.sender!==me.id&&Date.parse(m.created_at)>t}).length}
+
+function showAuth(){
+  var signup=false;
+  (function draw(msg){
+    root.innerHTML='<form class="auth" id="af"><img src="icon-192.png" alt=""><h1>Bobrenok</h1><p>Чат для своих</p>'+(signup?'<input id="an" placeholder="Ваше имя" autocomplete="nickname" required>':'')+'<input id="ae" type="email" placeholder="Почта" autocomplete="email" required><input id="ap" type="password" placeholder="Пароль (от 6 символов)" autocomplete="'+(signup?"new-password":"current-password")+'" minlength="6" required><div class="err" id="er">'+esc(msg||"")+'</div><button class="go" type="submit">'+(signup?"Создать аккаунт":"Войти")+'</button><button class="sw" type="button" id="sw">'+(signup?"Уже есть аккаунт? Войти":"Нет аккаунта? Создать")+'</button></form>';
+    $("sw").onclick=function(){signup=!signup;draw()};
+    $("af").onsubmit=async function(e){
+      e.preventDefault();
+      var em=$("ae").value.trim(),pw=$("ap").value,r;
+      $("er").textContent="…";
+      if(signup)r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:$("an").value.trim()}}});
+      else r=await sb.auth.signInWithPassword({email:em,password:pw});
+      if(r.error)return draw(r.error.message);
+      if(!r.data.session)return draw("Аккаунт создан, но нужно подтвердить почту (или отключите подтверждение в Supabase).");
+      start(r.data.session.user);
+    };
+  })();
+}
+
+async function start(u){
+  me=u;lrLoad();active=window.innerWidth>720?"general":null;
+  root.innerHTML='<div class="app" id="app"><aside class="side"><div class="brand"><img src="icon-192.png" alt=""><span>Bobrenok</span><button class="icon" id="out" aria-label="Выйти" title="Выйти">⎋</button></div><div class="top"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск"></div><div class="list" id="list"></div></aside><section class="main" id="main"></section></div>';
+  $("list").onclick=function(e){var b=e.target.closest(".row");if(b)openChat(b.getAttribute("data-id"))};
+  $("q").oninput=render;
+  $("out").onclick=async function(){await sb.auth.signOut();location.reload()};
+  await Promise.all([loadProfiles(),loadMsgs()]);
+  render();
+  sb.channel("bob")
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},function(p){addMsg(p.new,true)})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"profiles"},function(p){P[p.new.id]=p.new.name;render()})
+   .subscribe();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){loadMsgs().then(render)}});
+}
+async function loadProfiles(){var r=await sb.from("profiles").select("id,name");(r.data||[]).forEach(function(p){P[p.id]=p.name})}
+async function loadMsgs(){
+  var r=await sb.from("messages").select("id,chat,sender,text,created_at").order("created_at",{ascending:false}).limit(500);
+  msgs=(r.data||[]).reverse();seen={};msgs.forEach(function(m){seen[m.id]=1});
+}
+function addMsg(m,live){
+  if(seen[m.id])return;seen[m.id]=1;msgs.push(m);render();
+  if(live&&m.sender!==me.id&&(document.hidden||m.chat!==active)&&window.Notification&&Notification.permission==="granted"){
+    try{new Notification(nm(m.sender),{body:m.text.slice(0,200),icon:"icon-192.png"})}catch(e){}
+  }
+}
+function render(){
+  if(!me||!$("list"))return;
+  var f=($("q").value||"").trim().toLowerCase();
+  var rows=[{c:"general",name:"Общий чат"}];
+  Object.keys(P).filter(function(i){return i!==me.id}).forEach(function(o){rows.push({c:dmId(o),o:o,name:nm(o)})});
+  rows=rows.filter(function(r){return r.name.toLowerCase().indexOf(f)>-1});
+  rows.forEach(function(r){var a=chatMsgs(r.c);r.last=a[a.length-1];r.stamp=r.last?Date.parse(r.last.created_at):0});
+  rows.sort(function(a,b){return b.stamp-a.stamp});
+  var tot=0;
+  var h=rows.map(function(r){
+    var u=unread(r.c),l=r.last;tot+=u;
+    var pre=l?(l.sender===me.id?"Вы: ":(r.c==="general"?nm(l.sender)+": ":"")):"";
+    return '<button class="row'+(active===r.c?" on":"")+'" data-id="'+esc(r.c)+'">'+(r.c==="general"?'<div class="av" style="background:var(--accent)">#</div>':av(r.o))+'<div class="mid"><div class="l1"><span class="name">'+esc(r.name)+'</span><span class="time">'+(l?hm(l.created_at):"")+'</span></div><div class="l2"><span class="sub">'+(l?esc(pre+l.text):"Нет сообщений")+'</span>'+(u?'<span class="badge">'+u+'</span>':"")+'</div></div></button>'}).join("");
+  if(Object.keys(P).length<2)h+='<p class="hint">Пока вы здесь одни. Отправьте друзьям ссылку на приложение: они зарегистрируются и появятся в списке.</p>';
+  $("list").innerHTML=h;
+  try{if(navigator.setAppBadge)tot?navigator.setAppBadge(tot):navigator.clearAppBadge()}catch(e){}
+  if(active){buildMain();renderMsgs()}else{built=null;$("main").innerHTML='<div class="none">Выберите чат</div>'}
+}
+function buildMain(){
+  if(built===active&&$("msgs"))return;
+  built=active;var g=active==="general";
+  $("main").innerHTML='<div class="head"><button class="icon back" id="back" aria-label="Назад">←</button>'+(g?'<div class="av" style="background:var(--accent)">#</div>':av(other(active)))+'<div><div class="name">'+esc(title(active))+'</div><div class="st">'+(g?"участников: "+Object.keys(P).length:"личный чат")+'</div></div></div><div class="msgs" id="msgs"></div><div class="bar"><input id="inp" placeholder="Сообщение" autocomplete="off" enterkeyhint="send" aria-label="Сообщение"><button class="send" id="send" aria-label="Отправить" disabled>➤</button></div>';
+  var inp=$("inp"),sb2=$("send");
+  inp.oninput=function(){sb2.disabled=!inp.value.trim()};
+  inp.onkeydown=function(e){if(e.key==="Enter")doSend()};
+  sb2.onclick=doSend;
+  $("back").onclick=function(){$("app").classList.remove("open");active=null;built=null;render()};
+}
+function renderMsgs(){
+  var box=$("msgs");if(!box||!active)return;
+  var a=chatMsgs(active),g=active==="general";
+  var near=box.scrollHeight-box.scrollTop-box.clientHeight<80||!box.children.length;
+  box.innerHTML=a.length?a.map(function(m){var o=m.sender===me.id;return '<div class="m'+(o?" out":"")+'">'+(g&&!o?'<b>'+esc(nm(m.sender))+'</b>':"")+esc(m.text)+'<small>'+hm(m.created_at)+'</small></div>'}).join(""):'<div class="none">Здесь пока пусто. Напишите первое сообщение.</div>';
+  if(near)box.scrollTop=box.scrollHeight;
+  if(a.length){var t=Date.parse(a[a.length-1].created_at);if((lr[active]||0)<t){lr[active]=t;lrSave()}}
+}
+async function doSend(){
+  var inp=$("inp"),t=inp.value.trim();if(!t)return;
+  inp.value="";$("send").disabled=true;
+  if(window.Notification&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}
+  var r=await sb.from("messages").insert({chat:active,text:t}).select().single();
+  if(r.error){inp.value=t;$("send").disabled=false;inp.placeholder="Не отправилось, попробуйте ещё раз";return}
+  addMsg(r.data,false);
+}
+function openChat(c){
+  active=c;lr[c]=Date.now();lrSave();
+  $("app").classList.add("open");built=null;render();
+  if(window.innerWidth>720){var i=$("inp");if(i)i.focus()}
+}
+async function boot(){
+  if(SUPABASE_URL.indexOf("PASTE")===0){root.innerHTML='<div class="auth"><h1>Bobrenok</h1><p>В файле index.html вставьте адрес и ключ Supabase (см. README).</p></div>';return}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  var s=await sb.auth.getSession();
+  if(s.data.session)start(s.data.session.user);else showAuth();
+}
+if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+boot();
+</script>
+</body>
+</html>
